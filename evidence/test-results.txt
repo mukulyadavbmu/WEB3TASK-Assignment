@@ -1,0 +1,46 @@
+test_benign_non_browser_parent_does_not_alert (test_hunt_chain.ChainHuntTests.test_benign_non_browser_parent_does_not_alert) ... ok
+test_browser_ancestor_through_renderer_process_guid (test_hunt_chain.ChainHuntTests.test_browser_ancestor_through_renderer_process_guid) ... ok
+test_browser_renderer_alone_does_not_alert (test_hunt_chain.ChainHuntTests.test_browser_renderer_alone_does_not_alert) ... ok
+test_cli_creates_nested_output_directory (test_hunt_chain.ChainHuntTests.test_cli_creates_nested_output_directory) ... ok
+test_direct_browser_child_shell_is_medium_heuristic (test_hunt_chain.ChainHuntTests.test_direct_browser_child_shell_is_medium_heuristic) ... ok
+test_encoded_or_download_command_is_high (test_hunt_chain.ChainHuntTests.test_encoded_or_download_command_is_high) ... ok
+test_expected_benign_system_injector_with_corroborating_event1_suppressed (test_hunt_chain.ChainHuntTests.test_expected_benign_system_injector_with_corroborating_event1_suppressed) ... ok
+test_extended_detection_experiment_metrics (test_hunt_chain.ChainHuntTests.test_extended_detection_experiment_metrics) ... ok
+test_intermediate_descendant_within_and_outside_window (test_hunt_chain.ChainHuntTests.test_intermediate_descendant_within_and_outside_window) ... ok
+test_legitimate_long_lived_browser_descendants_not_alerted (test_hunt_chain.ChainHuntTests.test_legitimate_long_lived_browser_descendants_not_alerted) ... ok
+test_loader_accepts_ndjson_and_json_array (test_hunt_chain.ChainHuntTests.test_loader_accepts_ndjson_and_json_array) ... ok
+test_loader_rejects_malformed_json (test_hunt_chain.ChainHuntTests.test_loader_rejects_malformed_json) ... ok
+test_loader_rejects_non_object_entries (test_hunt_chain.ChainHuntTests.test_loader_rejects_non_object_entries) ... ok
+test_loader_size_limit (test_hunt_chain.ChainHuntTests.test_loader_size_limit) ... ok
+test_long_lived_browser_hours_old_still_joins_tight_descendant_chain (test_hunt_chain.ChainHuntTests.test_long_lived_browser_hours_old_still_joins_tight_descendant_chain) ... ok
+test_missing_timestamps_prevent_cross_event_join_and_surface_gap (test_hunt_chain.ChainHuntTests.test_missing_timestamps_prevent_cross_event_join_and_surface_gap) ... ok
+test_pid_reuse_isolated_and_process_guid_inconsistency_rejected (test_hunt_chain.ChainHuntTests.test_pid_reuse_isolated_and_process_guid_inconsistency_rejected) ... ok
+test_renderer_remote_thread_into_browser_broker_alerts_high (test_hunt_chain.ChainHuntTests.test_renderer_remote_thread_into_browser_broker_alerts_high) ... ok
+test_seven_digit_windows_systemtime_parsed (test_hunt_chain.ChainHuntTests.test_seven_digit_windows_systemtime_parsed) ... ok
+test_shell_invoking_curl_exe_without_url_is_high (test_hunt_chain.ChainHuntTests.test_shell_invoking_curl_exe_without_url_is_high) ... ok
+test_stale_parent_event_not_joined (test_hunt_chain.ChainHuntTests.test_stale_parent_event_not_joined) ... ok
+test_system_injector_familiar_name_suspicious_context_not_suppressed (test_hunt_chain.ChainHuntTests.test_system_injector_familiar_name_suspicious_context_not_suppressed) ... ok
+test_system_injector_source_pid_mismatch_not_suppressed (test_hunt_chain.ChainHuntTests.test_system_injector_source_pid_mismatch_not_suppressed) ... ok
+test_system_injector_unexpected_source_path_alerts (test_hunt_chain.ChainHuntTests.test_system_injector_unexpected_source_path_alerts) ... ok
+test_system_injector_unexpected_target_process (test_hunt_chain.ChainHuntTests.test_system_injector_unexpected_target_process) ... ok
+test_transfer_tool_needs_download_indicator (test_hunt_chain.ChainHuntTests.test_transfer_tool_needs_download_indicator) ... ok
+test_vivaldi_and_opera_parents_supported (test_hunt_chain.ChainHuntTests.test_vivaldi_and_opera_parents_supported) ... ok
+test_windows_basename_both_separators (test_hunt_chain.ChainHuntTests.test_windows_basename_both_separators) ... ok
+test_cve_2026_87491_spec_and_all_mode (test_v8_patch.V8PatchTests.test_cve_2026_87491_spec_and_all_mode) ... ok
+test_inspect_patch_reports_missing_expected_paths (test_v8_patch.V8PatchTests.test_inspect_patch_reports_missing_expected_paths) ... ok
+test_missing_checkout_rejected (test_v8_patch.V8PatchTests.test_missing_checkout_rejected) ... ok
+test_shallow_root_commit_rejected_and_two_commit_repo_verified (test_v8_patch.V8PatchTests.test_shallow_root_commit_rejected_and_two_commit_repo_verified) ... ok
+test_source_url_points_to_fixed_commit (test_v8_patch.V8PatchTests.test_source_url_points_to_fixed_commit) ... ok
+test_build_22000_is_undetermined (test_windows_patch_check.WindowsPatchCheckTests.test_build_22000_is_undetermined) ... ok
+test_cli_creates_nested_output_directory (test_windows_patch_check.WindowsPatchCheckTests.test_cli_creates_nested_output_directory) ... ok
+test_eol_kit_build_19042_is_undetermined_with_lifecycle_note (test_windows_patch_check.WindowsPatchCheckTests.test_eol_kit_build_19042_is_undetermined_with_lifecycle_note) ... ok
+test_missing_ubr_is_undetermined (test_windows_patch_check.WindowsPatchCheckTests.test_missing_ubr_is_undetermined) ... ok
+test_missing_windows_object_rejected (test_windows_patch_check.WindowsPatchCheckTests.test_missing_windows_object_rejected) ... ok
+test_server_2016_vs_win10_1607_differentiated (test_windows_patch_check.WindowsPatchCheckTests.test_server_2016_vs_win10_1607_differentiated) ... ok
+test_server_2022_at_threshold (test_windows_patch_check.WindowsPatchCheckTests.test_server_2022_at_threshold) ... ok
+test_windows_10_22h2_below_threshold (test_windows_patch_check.WindowsPatchCheckTests.test_windows_10_22h2_below_threshold) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 0.538s
+
+OK

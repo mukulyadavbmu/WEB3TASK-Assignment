@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+out/
+out.gn/
+evidence/windows-inventory.json
+evidence/sysmon-process.ndjson
+evidence/hunt-results.json

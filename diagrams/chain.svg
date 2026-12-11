@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1040" viewBox="0 0 1280 1040" role="img" aria-labelledby="title desc">
+<title id="title">BlueMoon annotated Chrome-to-Windows exploit chain</title>
+<desc id="desc">Annotated exploit chain distinguishing source-verified V8 commits, publicly documented incident stages, inferred prerequisites, and unverified/non-reproduced lab steps.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f9fc"/><stop offset="1" stop-color="#edf2f8"/></linearGradient>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f647b"/></marker>
+  <marker id="arrowDashed" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c5c28"/></marker>
+  <style>
+    .head{font:700 28px Arial,sans-serif;fill:#142338}
+    .sub{font:15px Arial,sans-serif;fill:#4e6175}
+    .stage{font:700 18px Arial,sans-serif;fill:#142338}
+    .desc{font:14px Arial,sans-serif;fill:#2e4256}
+    .small{font:12.5px Arial,sans-serif;fill:#4c5e70}
+    .edge{font:600 12.5px Arial,sans-serif;fill:#3b5066}
+    .tag{font:700 11.5px Arial,sans-serif;letter-spacing:0.8px;fill:#fff}
+    .badge{font:700 11px Arial,sans-serif;letter-spacing:0.4px}
+    .legTitle{font:700 13px Arial,sans-serif;fill:#142338}
+  </style>
+</defs>
+<rect width="1280" height="1040" fill="url(#bg)" rx="18"/>
+<text x="52" y="52" class="head">BlueMoon: Annotated Chrome-to-Windows Exploit Chain</text>
+<text x="52" y="80" class="sub">Distinguishing source-verified fixes, publicly documented kit stages, inferred prerequisites, and non-reproduced behavior</text>
+
+<!-- Legend -->
+<rect x="52" y="98" width="1176" height="48" rx="10" fill="#ffffff" stroke="#cbd6e2" stroke-width="1.5"/>
+<text x="72" y="127" class="legTitle">Evidence Legend:</text>
+<rect x="200" y="112" width="16" height="16" rx="4" fill="#e6f2ff" stroke="#2c6ea8" stroke-width="2"/>
+<text x="224" y="125" class="small">Source-verified V8 commit + Public CVE</text>
+<rect x="490" y="112" width="16" height="16" rx="4" fill="#fff4e4" stroke="#b9781b" stroke-width="2"/>
+<text x="514" y="125" class="small">Publicly documented (closed kernel / kit internals)</text>
+<rect x="845" y="112" width="16" height="16" rx="4" fill="#eef7f1" stroke="#3c8256" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="869" y="125" class="small">Safe lab validation / Inferred prerequisite</text>
+
+<!-- Input -->
+<rect x="52" y="166" width="1176" height="82" rx="12" fill="#ffffff" stroke="#b9c7d6" stroke-width="2"/>
+<rect x="72" y="183" width="128" height="26" rx="6" fill="#5e7187"/><text x="136" y="200" text-anchor="middle" class="tag">DELIVERY</text>
+<text x="220" y="198" class="stage">Untrusted Web Content (Phishing / XSS Redirect / Spoofed Site)</text>
+<text x="220" y="224" class="desc">Volexity &amp; Proofpoint document spearphishing links delivering hidden iframe / JS loader targeting Chrome on Windows.</text>
+<rect x="1030" y="182" width="178" height="24" rx="12" fill="#eef3f8" stroke="#9eb1c4"/><text x="1119" y="198" text-anchor="middle" class="badge" fill="#32475c">PUBLICLY DOCUMENTED</text>
+
+<!-- Arrow 0->1 -->
+<path d="M136 248 V288" stroke="#7c5c28" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrowDashed)"/>
+<text x="160" y="273" class="edge" fill="#7c5c28">[Prerequisite / Inferred] Target runs Chrome &lt; 152.0.7977.82 on Windows; JS loader gates on User-Agent and OS</text>
+
+<!-- Stage 1 -->
+<rect x="52" y="294" width="1176" height="106" rx="12" fill="#e8f2fc" stroke="#2c6ea8" stroke-width="2"/>
+<rect x="72" y="313" width="128" height="26" rx="6" fill="#2c6ea8"/><text x="136" y="330" text-anchor="middle" class="tag">STAGE 1</text>
+<text x="220" y="328" class="stage">CVE-2026-85046 • V8 Type Confusion (CWE-843)</text>
+<text x="220" y="354" class="desc">Array.prototype.sort inlining unioned mixed receiver elements kinds; comparator a.fill(0) narrowed live array back to Smi.</text>
+<text x="220" y="378" class="small">Fix: V8 commit e0562d87 (2026-08-07) rejects mixed-kind sort inlining in TurboFan/Maglev. Kit yields V8 heap cage R/W.</text>
+<rect x="978" y="311" width="230" height="24" rx="12" fill="#d4e8fb" stroke="#2c6ea8"/><text x="1093" y="327" text-anchor="middle" class="badge" fill="#184770">SOURCE VERIFIED (e0562d87)</text>
+
+<!-- Arrow 1->2 -->
+<path d="M136 400 V440" stroke="#7c5c28" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrowDashed)"/>
+<text x="160" y="425" class="edge" fill="#7c5c28">[Boundary &amp; Inference] V8 sandbox confines Stage 1 to heap cage; exact Stage 2 JS bridge in kit not published in full</text>
+
+<!-- Stage 2 -->
+<rect x="52" y="446" width="1176" height="106" rx="12" fill="#e8f2fc" stroke="#2c6ea8" stroke-width="2"/>
+<rect x="72" y="465" width="128" height="26" rx="6" fill="#2c6ea8"/><text x="136" y="482" text-anchor="middle" class="tag">STAGE 2</text>
+<text x="220" y="480" class="stage">CVE-2026-87491 • V8 Out-of-Bounds Write / Sandbox Bypass (CWE-787)</text>
+<text x="220" y="506" class="desc">Upstream V8 fix (36079c36, CrBug 543557673): WasmGetOwnProperty lacked write/throw effect guards against forged getter on exnref.</text>
+<text x="220" y="530" class="small">Public reporting: BlueMoon corrupts Wasm metadata to overwrite compiled Wasm function body with reflective DLL p1 (host fingerprint).</text>
+<rect x="978" y="463" width="230" height="24" rx="12" fill="#d4e8fb" stroke="#2c6ea8"/><text x="1093" y="479" text-anchor="middle" class="badge" fill="#184770">SOURCE VERIFIED (36079c36)</text>
+
+<!-- Arrow 2->3 -->
+<path d="M136 552 V592" stroke="#7c5c28" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrowDashed)"/>
+<text x="160" y="577" class="edge" fill="#7c5c28">[Prerequisite / Kit Gate] p1 checks integrity level &amp; build (17763, 19041-19045, 20348, 22000); skips &gt;22000 or already elevated</text>
+
+<!-- Stage 3 -->
+<rect x="52" y="598" width="1176" height="106" rx="12" fill="#fff5e6" stroke="#b9781b" stroke-width="2"/>
+<rect x="72" y="617" width="128" height="26" rx="6" fill="#b9781b"/><text x="136" y="634" text-anchor="middle" class="tag">STAGE 3</text>
+<text x="220" y="632" class="stage">CVE-2026-85880 • Windows ALPC Kernel LPE (CWE-122 + CWE-908)</text>
+<text x="220" y="658" class="desc">p2 DLL exploits Windows ALPC/WNF (Volexity: RtlpCreateServerAcl) from restricted renderer/AppContainer context toward SYSTEM.</text>
+<text x="220" y="682" class="small">Proofpoint reports p2 gains kernel R/W and enables SeDebugPrivilege in renderer token. Closed-source kernel diff not reconstructed.</text>
+<rect x="952" y="615" width="256" height="24" rx="12" fill="#fde7c4" stroke="#b9781b"/><text x="1080" y="631" text-anchor="middle" class="badge" fill="#784a08">PUBLIC DOC (CLOSED KERNEL DIFF)</text>
+
+<!-- Arrow 3->4 -->
+<path d="M136 704 V744" stroke="#4f647b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="160" y="729" class="edge">[Documented Transition] SeDebugPrivilege enables OpenProcess on parent Chrome browser broker process</text>
+
+<!-- Stage 4 -->
+<rect x="52" y="750" width="1176" height="104" rx="12" fill="#fff5e6" stroke="#b9781b" stroke-width="2"/>
+<rect x="72" y="769" width="128" height="26" rx="6" fill="#a63d44"/><text x="136" y="786" text-anchor="middle" class="tag">STAGE 4</text>
+<text x="220" y="784" class="stage">Post-LPE Browser Process Injection (pp) &amp; Actor Follow-On</text>
+<text x="220" y="810" class="desc">pp opens parent chrome.exe, allocates RWX memory, writes command stub, and runs CreateRemoteThread -&gt; CreateProcessA.</text>
+<text x="220" y="834" class="small">Observed execution: chrome.exe -&gt; cmd.exe /c curl ... (GRIMWEDGE, SUPERSTOMP/LONGTALE, GemStone, or ShadowPad).</text>
+<rect x="952" y="767" width="256" height="24" rx="12" fill="#fde7c4" stroke="#b9781b"/><text x="1080" y="783" text-anchor="middle" class="badge" fill="#784a08">PUBLIC DOC / NOT REPRODUCED</text>
+
+<!-- Arrow 4->Def -->
+<path d="M136 854 V892" stroke="#4f647b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="160" y="878" class="edge">[Telemetry Mapping] Sysmon ID 8 (CreateRemoteThread into browser) &amp; Sysmon ID 1 (chrome.exe -&gt; cmd / curl)</text>
+
+<!-- Defensive Validation -->
+<rect x="52" y="898" width="1176" height="90" rx="12" fill="#eef7f1" stroke="#3c8256" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="72" y="916" width="128" height="26" rx="6" fill="#3c8256"/><text x="136" y="933" text-anchor="middle" class="tag">VALIDATION</text>
+<text x="220" y="931" class="stage">Defensive Research Boundary (This Repository)</text>
+<text x="220" y="957" class="desc">Verified offline: V8 patch provenance (e0562d87 &amp; 36079c36), MSRC KB check, synthetic Sysmon ID 1/8 hunting, safe inventory.</text>
+<text x="220" y="977" class="small">Not executed: live V8 d8 regression build, MSVC C++ build, live Sysmon capture, or any prohibited exploit / kernel LPE stage.</text>
+<rect x="970" y="914" width="238" height="24" rx="12" fill="#d6efe0" stroke="#3c8256"/><text x="1089" y="930" text-anchor="middle" class="badge" fill="#1e5735">SAFE LAB SCOPE ONLY</text>
+
+<text x="52" y="1018" class="small">Note: Process ancestry or remote-thread alerts indicate suspicious behavior for triage and do not independently prove CVE exploitation.</text>
+</svg>

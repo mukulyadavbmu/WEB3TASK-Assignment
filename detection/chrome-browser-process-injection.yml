@@ -1,0 +1,61 @@
+title: Cross-Process Remote Thread Injection into Chromium Browser Process
+id: 8c6e4d29-14b2-4e77-9498-2f45c63cb8a4
+status: experimental
+description: >-
+  Detects Sysmon Event ID 8 CreateRemoteThread operations targeting a Chromium-family
+  browser executable. Public reporting on BlueMoon describes post-LPE injection from
+  the renderer into the parent Chrome broker process before spawning cmd.exe/curl.
+  System injector suppression is restricted to canonical System32 binary paths,
+  expected browser install targets, and system start modules (not basename alone);
+  because Event ID 8 lacks signature/parent metadata unless joined with Event ID 1
+  (enforced in tools/hunt_chain.py), path-only filtering cannot detect hollowed
+  System32 processes or non-standard OS roots. This is a triage heuristic, not CVE attribution.
+references:
+  - https://www.proofpoint.com/us/blog/threat-insight/once-bluemoon-multiple-state-aligned-threat-actors-rapidly-adopt-novel-exploit
+  - https://www.volexity.com/blog/2026/09/09/mind-the-patch-gap-multiple-chinese-threat-actors-chain-0-day-exploits-in-chrome-windows/
+author: Mukul Yadav
+date: 2026/12/06
+modified: 2026/12/07
+logsource:
+  category: create_remote_thread
+  product: windows
+detection:
+  selection_target:
+    TargetImage|endswith:
+      - '\chrome.exe'
+      - '\msedge.exe'
+      - '\brave.exe'
+      - '\vivaldi.exe'
+      - '\opera.exe'
+  filter_benign_system_source:
+    SourceImage:
+      - 'C:\Windows\System32\csrss.exe'
+      - 'C:\Windows\System32\wininit.exe'
+      - 'C:\Windows\System32\services.exe'
+      - '\SystemRoot\System32\csrss.exe'
+      - '\SystemRoot\System32\wininit.exe'
+      - '\SystemRoot\System32\services.exe'
+  filter_expected_target_programfiles:
+    TargetImage|startswith:
+      - 'C:\Program Files\'
+      - 'C:\Program Files (x86)\'
+  filter_expected_target_appdata:
+    TargetImage|startswith: 'C:\Users\'
+    TargetImage|contains: '\AppData\Local\'
+  filter_excluded_target_temp:
+    TargetImage|contains: '\Temp\'
+  filter_benign_start_module:
+    - StartModule: ''
+    - StartModule|startswith:
+        - 'C:\Windows\System32\'
+        - '\SystemRoot\System32\'
+  condition: selection_target and not (filter_benign_system_source and (filter_expected_target_programfiles or (filter_expected_target_appdata and not filter_excluded_target_temp)) and filter_benign_start_module)
+falsepositives:
+  - Endpoint detection and response (EDR) agents, DLP hooks, assistive technologies, or approved debuggers
+  - Browser updater, crashpad, or legitimate graphics/DRM helper utilities (tune with Authenticode signature and Event ID 1 parent/user joins where available)
+level: medium
+tags:
+  - attack.defense_evasion
+  - attack.privilege_escalation
+  - attack.t1055
+  - attack.t1203

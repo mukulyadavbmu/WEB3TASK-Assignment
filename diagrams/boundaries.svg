@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="0 0 1280 860" role="img" aria-labelledby="title desc">
+<title id="title">Chromium and Windows security boundaries in the BlueMoon chain</title>
+<desc id="desc">Conceptual and implementation-level view of untrusted content, V8 heap sandbox, Chromium renderer OS sandbox, Site Isolation, browser broker, and Windows kernel ALPC boundary, with verification status.</desc>
+<defs>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f647b"/></marker>
+  <marker id="arrRed" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a63d44"/></marker>
+  <marker id="arrDash" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b5a14"/></marker>
+  <style>
+    .h{font:700 26px Arial,sans-serif;fill:#142338}
+    .sub{font:15px Arial,sans-serif;fill:#4e6175}
+    .title{font:700 17px Arial,sans-serif;fill:#142338}
+    .txt{font:13.5px Arial,sans-serif;fill:#2e4256}
+    .tiny{font:12px Arial,sans-serif;fill:#4c5e70}
+    .elbl{font:600 12px Arial,sans-serif;fill:#3b5066}
+    .border{fill:#ffffff;fill-opacity:0.55;stroke:#4f6d8c;stroke-width:2.5;stroke-dasharray:9 6}
+  </style>
+</defs>
+<rect width="1280" height="860" rx="18" fill="#f5f8fb"/>
+<text x="52" y="50" class="h">Security Boundaries &amp; Trust Transitions in the BlueMoon Chain</text>
+<text x="52" y="78" class="sub">Each layer enforces a distinct boundary; compromising an inner layer does not automatically defeat enclosing OS or broker controls.</text>
+
+<!-- Untrusted content -->
+<rect x="44" y="210" width="200" height="145" rx="13" fill="#ffffff" stroke="#aebdca" stroke-width="2"/>
+<text x="144" y="246" text-anchor="middle" class="title">Untrusted Content</text>
+<text x="144" y="274" text-anchor="middle" class="txt">HTML / JS / Wasm</text>
+<text x="144" y="300" text-anchor="middle" class="tiny">Phishing / XSS redirect</text>
+<text x="144" y="324" text-anchor="middle" class="tiny">[Publicly documented]</text>
+
+<path d="M244 282 H302" stroke="#4f647b" stroke-width="2.5" marker-end="url(#arr)"/>
+<text x="273" y="270" text-anchor="middle" class="elbl">Render</text>
+
+<!-- Renderer OS Boundary -->
+<rect x="312" y="114" width="490" height="536" rx="18" class="border"/>
+<text x="336" y="146" class="title">Chromium Renderer Process (OS Sandbox Boundary)</text>
+<text x="336" y="168" class="tiny">Restricted Token, Low IL / AppContainer, Job Object, Win32k/ACG/CIG</text>
+
+<!-- V8 Sandbox -->
+<rect x="346" y="196" width="422" height="162" rx="13" fill="#e7f2fc" stroke="#2c6ea8" stroke-width="2"/>
+<text x="557" y="226" text-anchor="middle" class="title">V8 Heap Sandbox (In-Process Memory Cage)</text>
+<text x="557" y="252" text-anchor="middle" class="txt">Pointer compression &amp; bounded reservation confine V8 objects</text>
+<text x="557" y="278" text-anchor="middle" class="txt">Stage 1: CVE-2026-85046 (CWE-843, Array.prototype.sort)</text>
+<text x="557" y="304" text-anchor="middle" class="tiny">[Source verified: e0562d87] -> arbitrary R/W inside V8 cage only</text>
+<text x="557" y="328" text-anchor="middle" class="tiny">Fixed in Chrome &gt;= 152.0.7977.82</text>
+
+<!-- Arrow V8 -> Native Renderer (arrow on left inside box so text never crosses right boundary) -->
+<path d="M380 358 V424" stroke="#2c6ea8" stroke-width="2.5" marker-end="url(#arr)"/>
+<text x="396" y="386" class="elbl">Stage 2: CVE-2026-87491 (CWE-787) [Source verified: 36079c36]</text>
+<text x="396" y="405" class="tiny">WasmGetOwnProperty / Wasm metadata -> V8 sandbox escape</text>
+
+<!-- Native Renderer Context -->
+<rect x="346" y="432" width="422" height="190" rx="13" fill="#fff5e6" stroke="#b9781b" stroke-width="2"/>
+<text x="557" y="464" text-anchor="middle" class="title">Native Renderer Execution Context</text>
+<text x="557" y="490" text-anchor="middle" class="txt">Arbitrary native execution STILL constrained by OS sandbox</text>
+<text x="557" y="518" text-anchor="middle" class="txt">p1 DLL: host OS build, IL, AppContainer &amp; kernelbase check</text>
+<text x="557" y="544" text-anchor="middle" class="tiny">p2 DLL: exploits ALPC/WNF to enable SeDebugPrivilege</text>
+<text x="557" y="570" text-anchor="middle" class="tiny">[Publicly documented; LPE mechanics not reproduced]</text>
+<text x="557" y="594" text-anchor="middle" class="tiny">Fixed in Chrome &gt;= 153.0.8010.36</text>
+
+<!-- Normal IPC vs Post-LPE Injection to Browser Broker -->
+<path d="M802 222 H948" stroke="#4f647b" stroke-width="2.5" marker-end="url(#arr)"/>
+<text x="875" y="200" text-anchor="middle" class="elbl">Normal Mojo IPC</text>
+<text x="875" y="215" text-anchor="middle" class="tiny">(untrusted target)</text>
+
+<path d="M802 470 L948 318" stroke="#a63d44" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrRed)"/>
+<rect x="816" y="352" width="120" height="56" rx="6" fill="#f5f8fb" fill-opacity="0.92"/>
+<text x="876" y="368" text-anchor="middle" class="elbl" fill="#a63d44">Post-LPE (pp)</text>
+<text x="876" y="384" text-anchor="middle" class="tiny" fill="#a63d44">CreateRemoteThread</text>
+<text x="876" y="400" text-anchor="middle" class="tiny" fill="#a63d44">via SeDebugPrivilege</text>
+
+<!-- Browser Broker -->
+<rect x="956" y="138" width="280" height="214" rx="13" fill="#e9f5ed" stroke="#3c8256" stroke-width="2"/>
+<text x="1096" y="172" text-anchor="middle" class="title">Browser / Broker Process</text>
+<text x="1096" y="200" text-anchor="middle" class="txt">Privileged Controller (Medium IL)</text>
+<text x="1096" y="228" text-anchor="middle" class="tiny">• Spawns &amp; policies renderer targets</text>
+<text x="1096" y="250" text-anchor="middle" class="tiny">• Enforces Site Isolation origin locks</text>
+<text x="1096" y="272" text-anchor="middle" class="tiny">• Outside renderer OS sandbox</text>
+<text x="1096" y="302" text-anchor="middle" class="tiny" fill="#8f272f">pp stub spawns cmd.exe / curl.exe</text>
+<text x="1096" y="324" text-anchor="middle" class="tiny">Telemetry: Sysmon ID 8 &amp; ID 1</text>
+
+<!-- Windows Kernel Boundary -->
+<path d="M768 548 H948" stroke="#8b5a14" stroke-width="2.5" marker-end="url(#arrDash)"/>
+<text x="874" y="534" text-anchor="middle" class="elbl">ALPC / WNF Syscalls</text>
+<text x="874" y="568" text-anchor="middle" class="tiny">Stage 3 LPE</text>
+
+<rect x="956" y="428" width="280" height="202" rx="13" fill="#fbeeee" stroke="#a63d44" stroke-width="2"/>
+<text x="1096" y="462" text-anchor="middle" class="title">Windows Kernel Boundary</text>
+<text x="1096" y="490" text-anchor="middle" class="txt">CVE-2026-85880 (ALPC)</text>
+<text x="1096" y="514" text-anchor="middle" class="tiny">CWE-122 + CWE-908 | CVSS 7.8 High</text>
+<text x="1096" y="538" text-anchor="middle" class="tiny">Volexity: RtlpCreateServerAcl</text>
+<text x="1096" y="562" text-anchor="middle" class="tiny">MSRC FAQ: AppContainer -&gt; SYSTEM</text>
+<text x="1096" y="586" text-anchor="middle" class="tiny">[Closed kernel diff; Not reproduced]</text>
+<text x="1096" y="610" text-anchor="middle" class="tiny">Kit gate: builds 17763, 19041-45, 20348, 22000</text>
+
+<!-- Footer Box -->
+<rect x="44" y="676" width="1192" height="148" rx="12" fill="#edf1f5" stroke="#b8c3ce" stroke-width="1.5"/>
+<text x="68" y="706" class="title">Key Architectural &amp; Threat-Model Findings</text>
+<text x="68" y="734" class="txt">1. Site Isolation: Confines compromised renderers to a single site/origin and enforces IPC origin locks, reducing cross-site credential blast radius without fixing V8 bugs.</text>
+<text x="68" y="760" class="txt">2. Boundary Separation: V8 sandbox (in-process) != Renderer OS sandbox (AppContainer/token) != Browser broker != Kernel. Each stage requires a distinct capability.</text>
+<text x="68" y="786" class="txt">3. Unverified / Inferred Elements: Host vulnerability requires unpatched Windows KB (MSRC table differs from kit build checks); browser child alerts are not CVE proof.</text>
+<text x="68" y="810" class="tiny">Legend: Blue = Source-verified V8 commit | Amber = Publicly documented kit/renderer behavior | Red = Kernel/injection boundary (Not reproduced in lab).</text>
+</svg>

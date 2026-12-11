@@ -1,0 +1,51 @@
+{
+  "schema": "bluemoon-defensive-hunt-v1",
+  "analysis_kind": "offline_heuristic_process_correlation",
+  "events_analyzed": 5,
+  "alerts_count": 2,
+  "alerts": [
+    {
+      "rule": "BLUEMOON-LIKE-BROWSER-DESCENDANT-EXECUTION",
+      "severity": "medium",
+      "classification": "heuristic_requires_analyst_review",
+      "cve_exploitation_proven": false,
+      "timestamp_utc": "2026-09-01T12:00:08Z",
+      "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "parent_image": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "command_line": "powershell.exe -NoProfile -Command Get-Date",
+      "process_guid": "{SYNTH-SHELL-0001}",
+      "parent_process_guid": "{RENDERER-0001}",
+      "lineage_toward_browser": [
+        "chrome.exe"
+      ],
+      "reasons": [
+        "browser_ancestor_in_process_guid_lineage",
+        "browser_descendant_started_command_or_transfer_utility"
+      ]
+    },
+    {
+      "rule": "BLUEMOON-LIKE-BROWSER-DESCENDANT-EXECUTION",
+      "severity": "high",
+      "classification": "heuristic_requires_analyst_review",
+      "cve_exploitation_proven": false,
+      "timestamp_utc": "2026-09-01T12:00:10Z",
+      "image": "C:\\Windows\\System32\\curl.exe",
+      "parent_image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "command_line": "curl.exe https://example.invalid/demo.txt -o NUL",
+      "process_guid": "{SYNTH-CURL-0001}",
+      "parent_process_guid": "{SYNTH-SHELL-0001}",
+      "lineage_toward_browser": [
+        "powershell.exe",
+        "chrome.exe"
+      ],
+      "reasons": [
+        "browser_ancestor_in_process_guid_lineage",
+        "browser_descendant_started_command_or_transfer_utility",
+        "network_or_download_indicator"
+      ]
+    }
+  ],
+  "telemetry_gaps_count": 0,
+  "telemetry_gaps": [],
+  "interpretation": "Browser-descendant execution and remote-thread heuristic only. This output does not prove CVE exploitation, sandbox escape, Windows privilege escalation, or compromise. Events listed in telemetry_gaps lacked sufficient parent, command-line, or timestamp context and must not be interpreted as confirmed benign."
+}

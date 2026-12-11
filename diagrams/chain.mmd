@@ -1,0 +1,8 @@
+flowchart TD
+  A["INPUT: Untrusted web content<br/>(Publicly documented: phishing / XSS redirect / decoy page)"] -->|"[Assumption] Affected Chrome &lt; 152.0.7977.82"| B["STAGE 1: CVE-2026-85046 (V8 type confusion, CWE-843)<br/>[Source verified: commit e0562d87] Array.prototype.sort mixed elements kinds"]
+  B -->|"[Publicly documented] addrof/fakeobj -&gt; Float64Array R/W in V8 heap cage"| C["BOUNDARY: V8 Heap Sandbox (in-process memory cage)<br/>[Prerequisite] Stage 1 does not cross this boundary alone"]
+  C -->|"[Assumption] Affected Chrome &lt; 153.0.8010.36; exact JS Wasm bridge inferred"| D["STAGE 2: CVE-2026-87491 (V8 OOB write / Wasm, CWE-787)<br/>[Source verified: commit 36079c36 WasmGetOwnProperty] / [Documented: Wasm metadata -> p1]"]
+  D --> E["RENDERER NATIVE CONTEXT: p1 reflective DLL<br/>[Publicly documented] Fingerprints OS build, token IL, kernelbase.dll"]
+  E -->|"[Prerequisite] Unpatched Windows target in kit build check &amp; missing MSRC KB"| F["STAGE 3: CVE-2026-85880 (Windows ALPC LPE, CWE-122 + CWE-908)<br/>[Publicly documented, closed kernel diff] p2 ALPC/WNF / RtlpCreateServerAcl"]
+  F -->|"[Documented] Enables SeDebugPrivilege in renderer token (AppContainer -&gt; elevated)"| G["STAGE 4: pp Browser-Process Injection &amp; Payload<br/>[Documented] OpenProcess + VirtualAllocEx + WriteProcessMemory + CreateRemoteThread -&gt; broker cmd/curl"]
+  G -->|"[Not reproduced in lab]"| H["DEFENSIVE VALIDATION &amp; TELEMETRY<br/>[Verified offline] Unit tests, Sysmon ID 1 &amp; ID 8 correlation, MSRC KB / V8 commit checks"]

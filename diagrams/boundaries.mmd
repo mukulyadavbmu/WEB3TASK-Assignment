@@ -1,0 +1,12 @@
+flowchart LR
+  A["Untrusted Web Content<br/>HTML / JS / Wasm"] -->|"Renderer Entry<br/>[Documented]"| R
+
+  subgraph R["Chromium Renderer Process Boundary (OS Sandbox: AppContainer / Low IL / Job / Site Isolation)"]
+    V["V8 Heap Sandbox (In-Process Cage)<br/>CVE-2026-85046 (CWE-843)<br/>[Source Verified: e0562d87]"] -->|"Stage 2 Escape<br/>CVE-2026-87491 (CWE-787)<br/>[Source Verified: 36079c36]"| N["Native Renderer Execution<br/>p1 DLL Host Fingerprint<br/>[Publicly Documented]"]
+  end
+
+  R -->|"Normal Policy-Mediated Mojo/IPC<br/>(Untrusted Renderer)"| B["Browser / Broker Process<br/>Privileged Controller &amp; Policy Enforcement"]
+  N -->|"Post-LPE Injection (pp): SeDebugPrivilege +<br/>CreateRemoteThread [Documented; Not Reproduced]"| B
+  N -->|"ALPC / WNF Syscall Surface<br/>CVE-2026-85880 (CWE-122 + CWE-908)<br/>[Documented; Closed Internals]"| K["Windows Kernel Boundary<br/>p2 / RtlpCreateServerAcl -> SYSTEM / SeDebugPrivilege"]
+  K -.->|"Inferred Kernel Elevation Enabling Broker Access"| N
+  B -->|"Outside Renderer Sandbox<br/>cmd.exe / curl -&gt; Sysmon ID 1 &amp; ID 8 Telemetry"| P["Host / Post-Exploitation Context<br/>(GRIMWEDGE / SUPERSTOMP / ShadowPad)"]

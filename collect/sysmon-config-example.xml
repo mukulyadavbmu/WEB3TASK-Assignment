@@ -1,0 +1,47 @@
+<Sysmon schemaversion="4.90">
+  <!-- Example lab configuration. Review with the lab owner before loading; it changes logging scope.
+       Event ID 1 (ProcessCreate), Event ID 8 (CreateRemoteThread) and Event ID 10 (ProcessAccess)
+       are scoped to Chromium-family browsers and the utilities used by the detection rules. -->
+  <EventFiltering>
+    <RuleGroup name="BlueMoonProcessCreate" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image condition="end with">\chrome.exe</Image>
+        <Image condition="end with">\msedge.exe</Image>
+        <Image condition="end with">\brave.exe</Image>
+        <Image condition="end with">\vivaldi.exe</Image>
+        <Image condition="end with">\opera.exe</Image>
+        <Image condition="end with">\cmd.exe</Image>
+        <Image condition="end with">\powershell.exe</Image>
+        <Image condition="end with">\pwsh.exe</Image>
+        <Image condition="end with">\wscript.exe</Image>
+        <Image condition="end with">\cscript.exe</Image>
+        <Image condition="end with">\mshta.exe</Image>
+        <Image condition="end with">\rundll32.exe</Image>
+        <Image condition="end with">\regsvr32.exe</Image>
+        <Image condition="end with">\curl.exe</Image>
+        <Image condition="end with">\wget.exe</Image>
+        <Image condition="end with">\bitsadmin.exe</Image>
+        <Image condition="end with">\certutil.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+    <RuleGroup name="BlueMoonRemoteThread" groupRelation="or">
+      <CreateRemoteThread onmatch="include">
+        <TargetImage condition="end with">\chrome.exe</TargetImage>
+        <TargetImage condition="end with">\msedge.exe</TargetImage>
+        <TargetImage condition="end with">\brave.exe</TargetImage>
+        <TargetImage condition="end with">\vivaldi.exe</TargetImage>
+        <TargetImage condition="end with">\opera.exe</TargetImage>
+      </CreateRemoteThread>
+    </RuleGroup>
+    <RuleGroup name="BlueMoonProcessAccess" groupRelation="or">
+      <!-- Event ID 10 is high-volume; restricted to browser targets. Tune GrantedAccess per environment. -->
+      <ProcessAccess onmatch="include">
+        <TargetImage condition="end with">\chrome.exe</TargetImage>
+        <TargetImage condition="end with">\msedge.exe</TargetImage>
+        <TargetImage condition="end with">\brave.exe</TargetImage>
+        <TargetImage condition="end with">\vivaldi.exe</TargetImage>
+        <TargetImage condition="end with">\opera.exe</TargetImage>
+      </ProcessAccess>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

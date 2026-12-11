@@ -1,0 +1,46 @@
+title: Browser Descendant Launches Command or Transfer Utility
+id: 3d2cc0ef-52a4-4ed0-bf8f-0c36e9f05e71
+status: experimental
+description: >-
+  Detects a command interpreter, script host, execution helper, or transfer utility
+  whose immediate parent is a Chromium-family browser. This is a triage heuristic,
+  not proof of BlueMoon or any CVE exploitation.
+references:
+  - https://www.proofpoint.com/us/blog/threat-insight/once-bluemoon-multiple-state-aligned-threat-actors-rapidly-adopt-novel-exploit
+  - https://www.volexity.com/blog/2026/09/09/mind-the-patch-gap-multiple-chinese-threat-actors-chain-0-day-exploits-in-chrome-windows/
+author: Mukul Yadav
+date: 2026/12/06
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\chrome.exe'
+      - '\msedge.exe'
+      - '\brave.exe'
+      - '\vivaldi.exe'
+      - '\opera.exe'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+      - '\curl.exe'
+      - '\wget.exe'
+      - '\bitsadmin.exe'
+      - '\certutil.exe'
+  condition: selection_parent and selection_child
+falsepositives:
+  - Browser extensions, enterprise plugins, download managers, accessibility tools, or approved automation
+level: medium
+tags:
+  - attack.execution
+  - attack.t1059
+  - attack.t1105
+  - attack.t1203
